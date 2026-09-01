@@ -16,8 +16,17 @@ function BadgeRig() {
   const card = useRef();
   const [dragged, setDragged] = useState(null);
   const { width, height } = useThree((state) => state.size);
-  const curve = useMemo(() => new THREE.CatmullRomCurve3(Array.from({ length: 4 }, () => new THREE.Vector3())), []);
-  const vectors = useMemo(() => ({ point: new THREE.Vector3(), direction: new THREE.Vector3() }), []);
+  const curve = useMemo(() => {
+    const nextCurve = new THREE.CatmullRomCurve3(Array.from({ length: 5 }, () => new THREE.Vector3()));
+    nextCurve.curveType = 'chordal';
+    return nextCurve;
+  }, []);
+  const vectors = useMemo(() => ({
+    point: new THREE.Vector3(),
+    direction: new THREE.Vector3(),
+    attachment: new THREE.Vector3(),
+    rotation: new THREE.Quaternion(),
+  }), []);
 
   useRopeJoint(fixed, joint1, [[0, 0, 0], [0, 0, 0], 0.85]);
   useRopeJoint(joint1, joint2, [[0, 0, 0], [0, 0, 0], 0.85]);
@@ -33,11 +42,17 @@ function BadgeRig() {
       card.current.setNextKinematicTranslation({ x: vectors.point.x - dragged.x, y: vectors.point.y - dragged.y, z: vectors.point.z - dragged.z });
     }
     if (fixed.current && band.current && joint1.current && joint2.current && joint3.current && card.current) {
-      curve.points[0].copy(joint3.current.translation());
-      curve.points[1].copy(joint2.current.translation());
-      curve.points[2].copy(joint1.current.translation());
-      curve.points[3].copy(fixed.current.translation());
-      band.current.geometry.setPoints(curve.getPoints(32));
+      const cardPosition = card.current.translation();
+      const cardRotation = card.current.rotation();
+      vectors.rotation.set(cardRotation.x, cardRotation.y, cardRotation.z, cardRotation.w);
+      vectors.attachment.set(0, 1.42, 0).applyQuaternion(vectors.rotation).add(cardPosition);
+
+      curve.points[0].copy(vectors.attachment);
+      curve.points[1].copy(joint3.current.translation());
+      curve.points[2].copy(joint2.current.translation());
+      curve.points[3].copy(joint1.current.translation());
+      curve.points[4].copy(fixed.current.translation());
+      band.current.geometry.setPoints(curve.getPoints(48));
       const rotation = card.current.rotation();
       const velocity = card.current.angvel();
       card.current.setAngvel({ x: velocity.x, y: velocity.y - rotation.y * 0.22, z: velocity.z });
@@ -66,7 +81,7 @@ function BadgeRig() {
         </RoundedBox>
       </RigidBody>
     </group>
-    <mesh ref={band}><meshLineGeometry /><meshLineMaterial color="#d6ff63" depthTest={false} resolution={[width, height]} lineWidth={0.65} /></mesh>
+    <mesh ref={band} frustumCulled={false}><meshLineGeometry /><meshLineMaterial color="#d6ff63" depthTest={false} resolution={[width, height]} lineWidth={0.2} /></mesh>
   </>;
 }
 
