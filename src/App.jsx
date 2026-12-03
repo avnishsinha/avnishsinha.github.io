@@ -1,31 +1,25 @@
-import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
-import { ProofStrip } from './components/ProofStrip';
-import { Journey } from './components/Journey';
+import { lazy, Suspense, useEffect, useState, Component } from 'react';
 import { People } from './components/People';
-import { Projects } from './components/Projects';
-import { Engineering } from './components/Engineering';
-import { Stack } from './components/Stack';
-import { Currently } from './components/Currently';
-import { Contact } from './components/Contact';
-
-export default function App() {
-  return (
-    <div className="site-shell">
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <Navbar />
-      <main id="main-content">
-        <Hero />
-        <ProofStrip />
-        <Journey />
-        <People />
-        <Projects />
-        <Engineering />
-        <Stack />
-        <Currently />
-        <Contact />
-      </main>
-      <footer className="site-footer">Avnish Sinha <span>Software engineer and builder</span></footer>
-    </div>
-  );
-}
+import './styles/editorial.css';
+const Badge = lazy(() => import('./components/InteractiveBadge'));
+const base = import.meta.env.BASE_URL;
+const links = { github:'https://github.com/avnishsinha', linkedin:'https://www.linkedin.com/in/avnishkumarsinha/', email:'mailto:aks526@nau.edu' };
+const projects = [
+ {name:'EcoWattch',year:'2025',type:'Mobile / Energy',desc:'Android energy monitoring for campus conservation, integrating building digital twins and time-series data.',stack:'Java · Android · Willow API v3 · Azure',detail:'Integrated authentication, digital-twin discovery and real-time energy data. Built visualizations, leaderboards, alerts and challenges with university and industry stakeholders.',url:'https://sce.nau.edu/capstone/projects/CS/2025/ecoWattch_S25/',label:'University case study',code:'https://github.com/avnishsinha/ecoWattch-Website',visual:'energy'},
+ {name:'Atmos',year:'2026',type:'Full-stack / PWA',desc:'A weather dashboard with a server-side API proxy, interactive charts and offline support.',stack:'JavaScript · Node.js · OpenWeather · CI',detail:'Protected API credentials server-side, normalized weather and air-quality data, implemented geolocation and persisted preferences, and added automated Node.js tests and GitHub Actions.',url:'https://github.com/avnishsinha/atmos-weather',label:'Source code',visual:'weather'},
+ {name:'zer0',year:'2023',type:'AI / Cal Hacks 10.0',desc:'An AI browser agent that translates natural-language instructions into validated browser actions.',stack:'React · TypeScript · OpenAI · CDP',detail:'Co-developed the prototype using simplified DOM context, action history, model integration and Chrome DevTools Protocol.',url:'https://github.com/avnishsinha/Zero-',label:'Source code',visual:'agent'},
+ {name:'Private cloud',year:'2025',type:'Infrastructure / Systems',desc:'A 16TB self-hosted private cloud for storage, backups and secure remote access.',stack:'Linux · Docker · Nextcloud · Tailscale',detail:'Built and managed containerized storage services with secure remote connectivity. Private infrastructure; no public access or source link.',visual:'cloud'}
+];
+const experience=[
+ ['Jun 2025 – May 2026','App Developer','CANIS Lab · Northern Arizona University','Contributed Flutter mobile features to Sunrise, a $2.5M NSF-funded initiative serving Hopi/Tewa communities. Led end-to-end and regression testing across 200+ active testers.','https://sites.google.com/nau.edu/qoyangnuptu/home'],
+ ['Mar – Jun 2024','Undergraduate Research Assistant','BioMechatronic Lab · NAU','Developed a Python GUI for exoskeleton stiffness control using Arduino and Bleak Bluetooth; supported live research trials.'],
+ ['Jun – Nov 2023','Frontend Developer','Minds Beyond Measure','Built responsive interfaces and improved website performance metrics by approximately 55% through frontend optimization.'],
+ ['Aug 2022 – Dec 2023','Undergraduate Teaching Assistant','Northern Arizona University','Supported CS 212 and CS 312 through lab instruction, debugging, grading and mentorship.']
+];
+const skills=[['Backend & web','Node.js, Express, React, PostgreSQL, MySQL, REST APIs'],['Mobile','Java, Kotlin, Android SDK, Flutter, Dart, Firebase, MVVM'],['Systems & cloud','Linux, Docker, Azure, AWS RDS, Tailscale, GitHub Actions'],['Languages & AI','Python, JavaScript, TypeScript, C/C++, SQL, OpenAI API, Ollama']];
+function External({href,children}){return <a href={href} target="_blank" rel="noopener noreferrer">{children} <span aria-hidden="true">↗</span></a>}
+function StaticBadge(){return <div className="static-badge" aria-hidden="true"><div className="static-rope"/><div className="static-card"><small>AS / 26 · PORTFOLIO</small><strong>AS.</strong><span>Avnish Sinha</span><small>SOFTWARE ENGINEER</small></div></div>}
+class BadgeBoundary extends Component {state={failed:false};static getDerivedStateFromError(){return {failed:true}};render(){return this.state.failed?<StaticBadge/>:this.props.children}}
+function HangingBadge(){const [motion,setMotion]=useState(false);useEffect(()=>{const m=window.matchMedia('(prefers-reduced-motion: reduce)');const update=()=>setMotion(!m.matches);update();m.addEventListener('change',update);return()=>m.removeEventListener('change',update)},[]);return motion?<BadgeBoundary><Suspense fallback={<StaticBadge/>}><Badge/></Suspense></BadgeBoundary>:<StaticBadge/>}
+function Visual({kind}){return <div className={'project-visual '+kind} aria-hidden="true"><div className="visual-label">SYSTEM / {kind.toUpperCase()}</div>{kind==='energy'?<div className="bars">{[28,56,43,82,63,95,72,48,80,65,92,57].map((n,i)=><i key={i} style={{height:n+'%'}}/>)}</div>:kind==='weather'?<svg viewBox="0 0 300 100"><path d="M0 80 Q30 90 55 48 T110 45 T165 20 T220 48 T300 15" fill="none" stroke="currentColor" strokeWidth="2"/><path d="M0 80 Q30 90 55 48 T110 45 T165 20 T220 48 T300 15 V100 H0Z" fill="currentColor" opacity=".08"/></svg>:kind==='agent'?<div className="flow-diagram"><span>Prompt</span><b>→</b><span>Model</span><b>→</b><span>Action</span></div>:<div className="storage-diagram"><strong>16<span>TB</span></strong><div>PRIVATE / SELF-HOSTED</div></div>}<div className="visual-label">CONCEPTUAL SYSTEM GRAPHIC</div></div>}
+export default function App(){return <div className="site-shell editorial"><a className="skip-link" href="#main-content">Skip to content</a><header className="navbar"><a className="wordmark" href="#top">AS<span>/</span>26</a><nav aria-label="Primary"><a href="#projects">Work</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav><a className="nav-cv" href={base+'resume.html'}>CV ↗</a></header><main id="main-content"><section id="top" className="editorial-hero section-frame"><div className="hero-copy"><p className="eyebrow"><span className="status-dot"/> Available for software engineering roles</p><p className="identity">AVNISH KUMAR SINHA / BENGALURU, INDIA</p><h1>Engineering ideas<br/>into <em>reality.</em></h1><p className="hero-intro">Computer Science graduate from Northern Arizona University. I build reliable software across full-stack applications, mobile products and connected systems.</p><div className="actions"><a className="primary-action" href="#projects">Explore work ↓</a><a className="secondary-action" href={base+'resume.html'}>View CV ↗</a></div><div className="social-row"><External href={links.github}>GitHub</External><External href={links.linkedin}>LinkedIn</External><a href={links.email}>Email ↗</a></div></div><div className="hero-art"><HangingBadge/></div></section><section className="metrics section-frame" aria-label="Experience highlights">{[['$2.5M','NSF-funded initiative contributed to'],['200+','Active testers supported'],['~55%','Website performance improvement'],['16TB','Self-hosted private cloud']].map(([n,l])=><div key={n}><strong>{n}</strong><span>{l}</span></div>)}</section><section id="projects" className="editorial-section section-frame"><p className="section-label">01 / Selected work</p><h2>Built to solve<br/>real problems.</h2><div className="work-grid">{projects.map((p,i)=><article className="work-card" key={p.name}><Visual kind={p.visual}/><div className="work-body"><p className="mono">0{i+1} / {p.type} / {p.year}</p><h3>{p.name}</h3><p>{p.desc}</p><p className="tech-line">{p.stack}</p><details><summary>Engineering details</summary><p>{p.detail}</p></details><div className="social-row">{p.url&&<External href={p.url}>{p.label}</External>}{p.code&&<External href={p.code}>Project website code</External>}</div></div></article>)}</div></section><section id="experience" className="editorial-section section-frame"><p className="section-label">02 / Experience</p><h2>Research meets<br/>product engineering.</h2><div className="experience-list">{experience.map(([date,role,org,desc,url])=><article key={role}><p className="mono">{date}</p><div><h3>{role}</h3><p className="org">{org}</p><p>{desc}</p>{url&&<External href={url}>Research project</External>}</div></article>)}</div><div className="education"><span className="mono">Education / May 2026</span><h3>B.S. Computer Science</h3><p>Northern Arizona University · Flagstaff, Arizona</p></div></section><section className="editorial-section section-frame"><p className="section-label">03 / Toolkit</p><h2>From interface<br/>to infrastructure.</h2><div className="skill-grid">{skills.map(([title,items])=><article key={title}><h3>{title}</h3><p>{items}</p></article>)}</div></section><People/><section id="contact" className="editorial-section contact-editorial section-frame"><p className="section-label">05 / Contact</p><h2>Let's build<br/><em>something useful.</em></h2><p>Open to backend, full-stack and mobile engineering opportunities and interesting collaborations.</p><div className="actions"><a className="primary-action" href={links.email}>Get in touch ↗</a><a className="secondary-action" href={base+'resume.html'}>View / print CV ↗</a></div><div className="social-row"><External href={links.github}>GitHub</External><External href={links.linkedin}>LinkedIn</External><External href="https://www.nsf.gov/awardsearch/show-award/?AWD_ID=2224014">NSF research award</External></div></section></main><footer className="site-footer">Avnish Sinha <span>Designed & engineered with care / 2026</span><a href="#top">Back to top ↑</a></footer></div>}
