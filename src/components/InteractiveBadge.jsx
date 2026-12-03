@@ -1,13 +1,35 @@
-import { Suspense, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, extend, useFrame, useThree } from '@react-three/fiber';
-import { Html, RoundedBox } from '@react-three/drei';
+import { RoundedBox } from '@react-three/drei';
 import { BallCollider, CuboidCollider, Physics, RigidBody, useRopeJoint, useSphericalJoint } from '@react-three/rapier';
 import { MeshLineGeometry, MeshLineMaterial } from 'meshline';
 
 extend({ MeshLineGeometry, MeshLineMaterial });
 
 function BadgeRig() {
+  const face = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 768; canvas.height = 924;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#d6ff63'; ctx.fillRect(0, 0, 768, 924);
+    ctx.fillStyle = '#10100f';
+    ctx.font = '24px monospace'; ctx.textAlign = 'left';
+    ctx.fillText('AS / 26', 64, 82);
+    ctx.textAlign = 'right'; ctx.fillText('PORTFOLIO', 704, 82);
+    ctx.textAlign = 'left';
+    ctx.fillRect(64, 112, 640, 2);
+    ctx.font = '350px Georgia'; ctx.fillText('A.', 48, 475);
+    ctx.font = '112px Georgia'; ctx.fillText('Avnish', 58, 650);
+    ctx.fillText('Sinha', 58, 758);
+    ctx.fillRect(64, 803, 640, 2);
+    ctx.font = '24px monospace'; ctx.fillText('SOFTWARE ENGINEER / BUILDER', 64, 855);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    return texture;
+  }, []);
+  useEffect(() => () => face.dispose(), [face]);
   const band = useRef();
   const fixed = useRef();
   const joint1 = useRef();
@@ -75,9 +97,10 @@ function BadgeRig() {
           onPointerDown={(event) => { event.stopPropagation(); event.target.setPointerCapture(event.pointerId); setDragged(new THREE.Vector3().copy(event.point).sub(vectors.point.copy(card.current.translation()))); document.body.classList.add('is-dragging-badge'); }}
           onPointerUp={release} onPointerCancel={release}>
           <meshStandardMaterial color="#d6ff63" roughness={0.38} metalness={0.08} />
-          <Html transform position={[0, 0, 0.09]} distanceFactor={5.7} pointerEvents="none" style={{ pointerEvents: 'none' }}>
-            <div className="badge-face"><div className="badge-face__top"><span>AS/26</span><span>PORTFOLIO</span></div><div className="badge-face__mark">A</div><div><strong>Avnish<br />Sinha</strong><span className="badge-face__role">Software engineer · Builder</span></div></div>
-          </Html>
+          <mesh position={[0, 0, 0.082]}>
+            <planeGeometry args={[2.13, 2.61]} />
+            <meshBasicMaterial map={face} toneMapped={false} />
+          </mesh>
         </RoundedBox>
       </RigidBody>
     </group>
