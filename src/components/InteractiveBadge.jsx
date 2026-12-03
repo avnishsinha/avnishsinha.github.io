@@ -60,7 +60,7 @@ function BadgeRig() {
   });
 
   const release = (event) => {
-    event.target.releasePointerCapture(event.pointerId);
+    if (event.target.hasPointerCapture(event.pointerId)) event.target.releasePointerCapture(event.pointerId);
     setDragged(null);
     document.body.classList.remove('is-dragging-badge');
   };
@@ -73,9 +73,9 @@ function BadgeRig() {
         <CuboidCollider args={[1.18, 1.42, 0.08]} />
         <RoundedBox args={[2.36, 2.84, 0.16]} radius={0.11} smoothness={5} castShadow
           onPointerDown={(event) => { event.stopPropagation(); event.target.setPointerCapture(event.pointerId); setDragged(new THREE.Vector3().copy(event.point).sub(vectors.point.copy(card.current.translation()))); document.body.classList.add('is-dragging-badge'); }}
-          onPointerUp={release}>
+          onPointerUp={release} onPointerCancel={release}>
           <meshStandardMaterial color="#d6ff63" roughness={0.38} metalness={0.08} />
-          <Html transform position={[0, 0, 0.09]} distanceFactor={1.7} pointerEvents="none">
+          <Html transform position={[0, 0, 0.09]} distanceFactor={5.7} pointerEvents="none" style={{ pointerEvents: 'none' }}>
             <div className="badge-face"><div className="badge-face__top"><span>AS/26</span><span>PORTFOLIO</span></div><div className="badge-face__mark">A</div><div><strong>Avnish<br />Sinha</strong><span className="badge-face__role">Software engineer · Builder</span></div></div>
           </Html>
         </RoundedBox>
