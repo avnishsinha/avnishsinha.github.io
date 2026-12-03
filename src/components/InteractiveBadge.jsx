@@ -12,8 +12,8 @@ function BadgeRig() {
     const canvas = document.createElement('canvas');
     canvas.width = 768; canvas.height = 924;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#d6ff63'; ctx.fillRect(0, 0, 768, 924);
-    ctx.fillStyle = '#10100f';
+    ctx.fillStyle = '#cdc6be'; ctx.fillRect(0, 0, 768, 924);
+    ctx.fillStyle = '#1d1d1b';
     ctx.font = '24px monospace'; ctx.textAlign = 'left';
     ctx.fillText('AS / 26', 64, 82);
     ctx.textAlign = 'right'; ctx.fillText('PORTFOLIO', 704, 82);
@@ -96,7 +96,7 @@ function BadgeRig() {
         <RoundedBox args={[2.36, 2.84, 0.16]} radius={0.11} smoothness={5} castShadow
           onPointerDown={(event) => { event.stopPropagation(); event.target.setPointerCapture(event.pointerId); setDragged(new THREE.Vector3().copy(event.point).sub(vectors.point.copy(card.current.translation()))); document.body.classList.add('is-dragging-badge'); }}
           onPointerUp={release} onPointerCancel={release}>
-          <meshStandardMaterial color="#d6ff63" roughness={0.38} metalness={0.08} />
+          <meshStandardMaterial color="#cdc6be" roughness={0.38} metalness={0.08} />
           <mesh position={[0, 0, 0.082]}>
             <planeGeometry args={[2.13, 2.61]} />
             <meshBasicMaterial map={face} toneMapped={false} />
@@ -104,7 +104,7 @@ function BadgeRig() {
         </RoundedBox>
       </RigidBody>
     </group>
-    <mesh ref={band} frustumCulled={false}><meshLineGeometry /><meshLineMaterial color="#d6ff63" depthTest={false} resolution={[width, height]} lineWidth={0.2} /></mesh>
+    <mesh ref={band} frustumCulled={false}><meshLineGeometry /><meshLineMaterial color="#1d1d1b" depthTest={false} resolution={[width, height]} lineWidth={0.2} /></mesh>
   </>;
 }
 
