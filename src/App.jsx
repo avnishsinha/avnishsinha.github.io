@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState, Component } from 'react';
 import { People } from './components/People';
-import './styles/editorial.css';
 const Badge = lazy(() => import('./components/InteractiveBadge'));
 const base = import.meta.env.BASE_URL;
 const links = { github:'https://github.com/avnishsinha', linkedin:'https://www.linkedin.com/in/avnishkumarsinha/', email:'mailto:aks526@nau.edu' };
