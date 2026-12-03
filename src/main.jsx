@@ -4,6 +4,7 @@ import App from './App';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/editorial.css';
+import './styles/miranda.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
